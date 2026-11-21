@@ -28,7 +28,6 @@
 # // · 
 
 
-
 include lib/make/js.mk
 include lib/make/icons.mk
 include lib/make/mails.mk
@@ -48,4 +47,4 @@ help:
 
 
 build: build.js build.icons build.mails build.tailwind
-prod: prod.js prod.mails prod.version prod.tailwind
+prod: prod.tailwind prod.js prod.mails prod.version
