@@ -15,13 +15,57 @@ Shared MJML fragments for the head, header, footer, logo, and social content liv
 
 ## Shared design
 
+### Shared email identity
+
+Configure email identity in the host application's Lesli initializer, using the
+existing `config.mailer` hash:
+
+```ruby
+Lesli.configure do |config|
+    config.mailer.merge!(
+        name: "Hola.gt",
+        logo_url: "https://hola.gt/images/email-logo.png",
+        website_url: "https://hola.gt",
+        social_links: {},
+        store_links: {}
+    )
+end
+```
+
+Core provides Lesli's name, public logo, website, social links, and store links
+by default. Merge individual settings to preserve the other defaults, including
+`templates`. Replace `social_links` or `store_links` with an empty hash when the
+application has no links to show. Social keys are `facebook`, `x`, `instagram`,
+and `linkedin`; store keys are `app_store` and `google_play`.
+
+All image and destination URLs must be absolute public HTTP(S) URLs; prefer
+HTTPS and a PNG logo for email compatibility. Asset paths such as
+`/images/logo.png` cannot be resolved reliably by email clients.
+
+Mailers expose these settings as `@app[:mailer]`, including `:name`, `:logo_url`,
+`:website_url`, `:social_links`, and `:store_links`. This is application branding;
+`@app[:company]` remains the recipient's account information and `@app[:host]`
+remains the host built from Action Mailer URL options. Configure
+`config.action_mailer.default_url_options` separately for authentication links.
+
+All four compiled templates read this identity at render time. Social and store
+sections disappear entirely when their configured links are empty, and individual
+links are displayed only when present.
+
+Visible shared copy and the confirmation, recovery, and welcome messages use
+`lesli_assets.emails.*` keys in `config/locales/translations.en.yml` and
+`translations.es.yml`. Override the same keys in the host application to adapt
+the wording to its product. Interpolations include `%{app}`, `%{name}`, and
+`%{year}`. Invitation content continues to use the translated parameters prepared
+by LesliShield; its preheader and shared frame use the Assets translations.
+
 All transactional emails use the same small design system defined in `source/mails/partials/head.mjml`:
 
 | Element | Shared treatment |
 | --- | --- |
 | Canvas | Neutral 50 background (`#F8FAFC`) and a 600px maximum width |
 | Card | White surface, Neutral 200 border, 16px radius, and responsive padding |
-| Brand | Lesli wordmark and canonical Lesli Blue (`#276AD6`) |
+| Brand | Configured application logo and canonical Lesli Blue (`#276AD6`) |
 | Type | System font stack with shared title, greeting, body, note, and footer styles |
 | Action | One primary button style with a high-contrast white label |
 | Footer | App Store and Google Play badges, social profiles, and compact copyright information |
@@ -63,6 +107,46 @@ The Ruby test suite handles template syntax and renders each generated view with
 ```shell
 bundle exec rake test
 ```
+
+To run only the email template checks:
+
+```shell
+bundle exec ruby -Itest test/email_templates_test.rb
+```
+
+These tests render all four generated templates with the default Lesli identity
+and a custom Hola identity in English and Spanish. They check logo and website
+substitution, optional links, interpolation, authentication URLs, encoded token
+preservation, and the shared design colors. No messages are delivered.
+
+For visual review, render the messages to HTML using a Rails preview or the
+mailer's `.message` method. For a multipart message, preview
+`message.html_part.decoded`; otherwise use `message.body.decoded`. Check the
+result at desktop and 375 px mobile widths:
+
+- Images load, the logo retains its proportions, and content does not overflow.
+- Primary buttons remain readable and point to the intended host and route.
+- Confirmation and password-reset query parameters preserve the supplied token.
+- Custom branding replaces visible Lesli names and navigation destinations.
+- Empty social and store hashes remove their sections, including headings;
+  individual unconfigured links also disappear.
+- Both locales render without missing translation messages.
+
+The configured logo URL must be publicly reachable after deployment. A local
+preview can serve the host's PNG at that URL to check its appearance, but that
+does not verify production availability. Shared decorative icons may continue
+to use the Lesli CDN; their URLs are image resources, not navigation links.
+
+The branding update was checked in Chromium at 960 px and 375 px for all four
+messages, both identities, and both locales (32 rendered previews). Checks
+covered horizontal overflow, loaded images, visible branding, optional sections,
+and action destinations. The unchanged primary button colors, white on
+`#276AD6`, have a contrast ratio of approximately 5.10:1. Hola's logo was served
+from its local public PNG during this review; its deployed URL still needs an
+availability check after release. Authentication mailer checks also verified
+HTTPS host routes and recovery/confirmation token encoding with reserved
+characters. These checks render messages without sending them or redeeming
+tokens against user records.
 
 Before a release, also preview the emails at desktop and mobile widths and send them to Gmail, Apple Mail, and Outlook test inboxes. These clients use different rendering engines, so this final compatibility check cannot be replaced by HTML compilation alone.
 

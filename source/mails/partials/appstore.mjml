@@ -33,43 +33,50 @@ Building a better future, one line of code at a time.
 <!--
     Links to the appstores
 -->
+<mj-raw><% if @app[:mailer][:store_links].values.any?(&:present?) %></mj-raw>
 <mj-section padding="28px 24px 0px">
     <mj-column>
         <mj-text mj-class="lesli.footer-heading">
-            Take Lesli with you
+            <%= I18n.t("lesli_assets.emails.stores_heading", app: @app[:mailer][:name]) %>
         </mj-text>
 
         <mj-table align="center" padding="0px" width="280px">
             <tr>
+                <% if @app[:mailer][:store_links][:app_store].present? %>
                 <td style="padding: 0 5px; text-align: right; vertical-align: middle;">
                     <a
-                        href="https://apps.apple.com/us/app/lesli/id1595893730"
+                        href="<%= @app[:mailer][:store_links][:app_store] %>"
                         rel="noopener noreferrer"
                         target="_blank"
                     >
                         <img
-                            alt="Download Lesli on the App Store"
+                            alt="<%= I18n.t("lesli_assets.emails.app_store_alt", app: @app[:mailer][:name]) %>"
                             src="https://cdn.lesli.tech/leslicloud/emails/appstore.png"
                             style="border: 0; display: block; height: auto; margin-left: auto; width: 125px;"
                             width="125"
                         />
                     </a>
                 </td>
+                <% end %>
+                <% if @app[:mailer][:store_links][:google_play].present? %>
                 <td style="padding: 0 5px; text-align: left; vertical-align: middle;">
                     <a
-                        href="https://play.google.com/store/apps"
+                        href="<%= @app[:mailer][:store_links][:google_play] %>"
                         rel="noopener noreferrer"
                         target="_blank"
                     >
                         <img
-                            alt="Get Lesli on Google Play"
+                            alt="<%= I18n.t("lesli_assets.emails.google_play_alt", app: @app[:mailer][:name]) %>"
                             src="https://cdn.lesli.tech/leslicloud/emails/playstore.png"
                             style="border: 0; display: block; height: auto; margin-right: auto; width: 125px;"
                             width="125"
                         />
                     </a>
                 </td>
+                <% end %>
             </tr>
         </mj-table>
     </mj-column>
 </mj-section>
+
+<mj-raw><% end %></mj-raw>

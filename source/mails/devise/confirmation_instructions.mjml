@@ -32,7 +32,7 @@ Building a better future, one line of code at a time.
 <mjml>
     <mj-head>
         <mj-include path="head.mjml" />
-        <mj-preview>Confirm your email address to finish setting up your Lesli account.</mj-preview>
+        <mj-preview><%= I18n.t("lesli_assets.emails.confirmation_preview", app: @app[:mailer][:name]) %></mj-preview>
     </mj-head>
     <mj-body>
 
@@ -44,19 +44,19 @@ Building a better future, one line of code at a time.
             <mj-column>
 
                 <mj-text mj-class="lesli.title">
-                    <h1 style="font: inherit; margin: 0;">Welcome to Lesli</h1>
+                    <h1 style="font: inherit; margin: 0;"><%= I18n.t("lesli_assets.emails.welcome_title", app: @app[:mailer][:name]) %></h1>
                 </mj-text>
 
                 <mj-text mj-class="lesli.text">
-                    Please take a moment to validate your email address so that we know it's you.
+                    <%= I18n.t("lesli_assets.emails.confirmation_message") %>
                 </mj-text>
 
                 <mj-button mj-class="lesli.button-primary" href="<%= @params[:url] %>">
-                    Confirm my account
+                    <%= I18n.t("lesli_assets.emails.confirmation_action") %>
                 </mj-button>
 
                 <mj-text mj-class="lesli.note">
-                    Please keep in mind that this link is valid for only 3 hours.
+                    <%= I18n.t("lesli_assets.emails.confirmation_expiration") %>
                 </mj-text>
 
             </mj-column>

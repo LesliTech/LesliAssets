@@ -37,11 +37,11 @@ Building a better future, one line of code at a time.
     <mj-column>
         <mj-divider mj-class="lesli.footer-divider" />
         <mj-text mj-class="lesli.footer-text">
-            &copy; <%= Time.now.year %> Lesli &middot; Guatemala
+            <%= I18n.t("lesli_assets.emails.copyright", year: Time.current.year, app: @app[:mailer][:name]) %>
         </mj-text>
         <mj-text mj-class="lesli.footer-text" padding-top="4px">
-            <a href="https://www.lesli.dev" style="color: #667383; text-decoration: underline;">
-                lesli.dev
+            <a href="<%= @app[:mailer][:website_url] %>" style="color: #667383; text-decoration: underline;">
+                <%= @app[:mailer][:name] %>
             </a>
         </mj-text>
     </mj-column>

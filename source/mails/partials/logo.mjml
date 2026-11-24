@@ -37,11 +37,11 @@ Building a better future, one line of code at a time.
     <mj-column>
         <mj-image
             align="center"
-            alt="Lesli"
+            alt="<%= @app[:mailer][:name] %>"
             width="104px"
             padding="0px"
-            href="<%= @app[:host] %>"
-            src="https://cdn.lesli.tech/leslicloud/brand/app-logo.png"
+            href="<%= @app[:mailer][:website_url] %>"
+            src="<%= @app[:mailer][:logo_url] %>"
         />
     </mj-column>
 </mj-section>

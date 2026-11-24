@@ -14,7 +14,7 @@ Lesli · Ruby on Rails SaaS Development Framework.
 <mjml>
     <mj-head>
         <mj-include path="head.mjml" />
-        <mj-preview>You have been invited to join an account on Lesli.</mj-preview>
+        <mj-preview><%= I18n.t("lesli_assets.emails.invitation_preview", app: @app[:mailer][:name]) %></mj-preview>
     </mj-head>
     <mj-body>
 

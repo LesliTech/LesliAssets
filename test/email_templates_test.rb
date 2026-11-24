@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 require "erb"
+require "i18n"
+require "active_support/all"
 require "pathname"
 require "test_helper"
 
@@ -14,6 +16,16 @@ class EmailTemplatesTest < Minitest::Test
         account_invitation: "lesli_shield/invitation_mailer/account_invitation.html.erb"
     }.freeze
 
+    I18n.load_path += ROOT.glob("config/locales/*.yml").map(&:to_s)
+
+    BRANDING = {
+        name: "Lesli",
+        logo_url: "https://cdn.lesli.tech/leslicloud/brand/app-logo.png",
+        website_url: "https://www.lesli.dev",
+        social_links: { x: "https://x.com/LesliTech", linkedin: "https://www.linkedin.com/company/leslitech/" },
+        store_links: { app_store: "https://apps.apple.com/us/app/lesli/id1595893730", google_play: "https://play.google.com/store/apps" }
+    }.freeze
+
     PREHEADERS = {
         confirmation: "Confirm your email address to finish setting up your Lesli account.",
         password_reset: "Use this secure link to reset your Lesli password.",
@@ -25,7 +37,7 @@ class EmailTemplatesTest < Minitest::Test
         def initialize(params:, app: {})
             super(params, app)
             @params = params
-            @app = app
+            @app = { mailer: BRANDING }.merge(app)
         end
 
         def binding_for_template
@@ -63,7 +75,7 @@ class EmailTemplatesTest < Minitest::Test
 
     def test_templates_use_the_shared_email_design
         TEMPLATES.each do |name, relative_path|
-            template = read_template(relative_path)
+            template = render(name, params: email_params)
 
             assert_includes template, PREHEADERS.fetch(name), relative_path
             assert_includes template, "#276AD6", relative_path
@@ -76,8 +88,8 @@ class EmailTemplatesTest < Minitest::Test
     end
 
     def test_templates_include_the_complete_shared_footer
-        TEMPLATES.each_value do |relative_path|
-            template = read_template(relative_path)
+        TEMPLATES.each do |name, relative_path|
+            template = render(name, params: email_params)
 
             assert_includes template, "Take Lesli with you", relative_path
             assert_includes template, "https://apps.apple.com/", relative_path
@@ -94,7 +106,7 @@ class EmailTemplatesTest < Minitest::Test
 
         refute_includes source, 'target="blank"'
         refute_includes source, 'name="width-600"'
-        assert_includes source, 'href="https://play.google.com/store/apps"'
+        assert_includes source, "@app[:mailer][:store_links][:google_play]"
     end
 
     def test_every_email_partial_is_referenced
@@ -161,7 +173,54 @@ class EmailTemplatesTest < Minitest::Test
         assert_fully_rendered html
     end
 
+    def test_custom_branding_and_empty_optional_sections_in_both_languages
+        branding = BRANDING.merge(name: "Hola.gt", logo_url: "https://hola.gt/logo.png",
+            website_url: "https://hola.gt", social_links: {}, store_links: {})
+        [:en, :es].each do |locale|
+            I18n.with_locale(locale) do
+                TEMPLATES.each_key do |name|
+                    html = render(name, params: email_params, app: { mailer: branding, host: "https://hola.gt" })
+                    assert_includes html, 'alt="Hola.gt"'
+                    assert_includes html, 'src="https://hola.gt/logo.png"'
+                    assert_includes html, 'href="https://hola.gt"'
+                    refute_includes html, "social-twitter.png"
+                    refute_includes html, "appstore.png"
+                    refute_includes html, "translation missing"
+                    assert_fully_rendered html
+                end
+            end
+        end
+    end
+
+    def test_only_configured_social_and_store_links_are_rendered
+        html = render(:confirmation, params: email_params)
+        assert_includes html, "social-twitter.png"
+        refute_includes html, "social-facebook.png"
+        assert_includes html, 'href="https://apps.apple.com/us/app/lesli/id1595893730"'
+    end
+
+    def test_authentication_links_preserve_encoded_tokens
+        require "uri"
+
+        { confirmation: "confirmation_token", password_reset: "reset_password_token" }.each do |name, parameter|
+            token = "token+with/reserved?characters&="
+            url = "https://accounts.example.test/verify?#{URI.encode_www_form(parameter => token)}"
+            html = render(name, params: email_params.merge(url: url))
+
+            assert_includes html, %(href="#{url}")
+            assert_equal token, URI.decode_www_form(URI.parse(url).query).to_h.fetch(parameter)
+        end
+    end
+
     private
+
+    def email_params
+        { user: User.new("Ada"), full_name: "Ada", url: "https://example.test/confirm",
+          title: "Invitation", description: "Join the team", invited_by: "Ada",
+          message: nil, expiration: "Tomorrow", action: "Accept", ignore_notice: "Ignore",
+          acceptance_url: "https://example.test/accept" }
+    end
+
 
     def generated_views_path
         ROOT.join("app/views")

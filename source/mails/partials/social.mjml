@@ -33,55 +33,66 @@ Building a better future, one line of code at a time.
 <!--
     Links to social media
 -->
+<mj-raw><% if @app[:mailer][:social_links].values.any?(&:present?) %></mj-raw>
 <mj-section padding="22px 24px 0px">
     <mj-column>
         <mj-text mj-class="lesli.footer-heading">
-            Follow Lesli
+            <%= I18n.t("lesli_assets.emails.social_heading", app: @app[:mailer][:name]) %>
         </mj-text>
 
         <mj-table align="center" padding="0px" width="176px">
             <tr>
+                <% if @app[:mailer][:social_links][:facebook].present? %>
                 <td style="padding: 0 8px; text-align: center;">
-                    <a href="https://www.facebook.com/LesliTech" rel="noopener noreferrer" target="_blank">
+                    <a href="<%= @app[:mailer][:social_links][:facebook] %>" rel="noopener noreferrer" target="_blank">
                         <img
-                            alt="Lesli on Facebook"
+                            alt="<%= I18n.t("lesli_assets.emails.facebook_alt", app: @app[:mailer][:name]) %>"
                             src="https://cdn.lesli.tech/leslicloud/emails/social-facebook.png"
                             style="border: 0; display: block; height: auto; width: 28px;"
                             width="28"
                         />
                     </a>
                 </td>
+                <% end %>
+                <% if @app[:mailer][:social_links][:x].present? %>
                 <td style="padding: 0 8px; text-align: center;">
-                    <a href="https://x.com/LesliTech" rel="noopener noreferrer" target="_blank">
+                    <a href="<%= @app[:mailer][:social_links][:x] %>" rel="noopener noreferrer" target="_blank">
                         <img
-                            alt="Lesli on X"
+                            alt="<%= I18n.t("lesli_assets.emails.x_alt", app: @app[:mailer][:name]) %>"
                             src="https://cdn.lesli.tech/leslicloud/emails/social-twitter.png"
                             style="border: 0; display: block; height: auto; width: 28px;"
                             width="28"
                         />
                     </a>
                 </td>
+                <% end %>
+                <% if @app[:mailer][:social_links][:instagram].present? %>
                 <td style="padding: 0 8px; text-align: center;">
-                    <a href="https://www.instagram.com/LesliTech" rel="noopener noreferrer" target="_blank">
+                    <a href="<%= @app[:mailer][:social_links][:instagram] %>" rel="noopener noreferrer" target="_blank">
                         <img
-                            alt="Lesli on Instagram"
+                            alt="<%= I18n.t("lesli_assets.emails.instagram_alt", app: @app[:mailer][:name]) %>"
                             src="https://cdn.lesli.tech/leslicloud/emails/social-instagram.png"
                             style="border: 0; display: block; height: auto; width: 28px;"
                             width="28"
                         />
                     </a>
                 </td>
+                <% end %>
+                <% if @app[:mailer][:social_links][:linkedin].present? %>
                 <td style="padding: 0 8px; text-align: center;">
-                    <a href="https://www.linkedin.com/company/leslitech/" rel="noopener noreferrer" target="_blank">
+                    <a href="<%= @app[:mailer][:social_links][:linkedin] %>" rel="noopener noreferrer" target="_blank">
                         <img
-                            alt="Lesli on LinkedIn"
+                            alt="<%= I18n.t("lesli_assets.emails.linkedin_alt", app: @app[:mailer][:name]) %>"
                             src="https://cdn.lesli.tech/leslicloud/emails/social-linkedin.png"
                             style="border: 0; display: block; height: auto; width: 28px;"
                             width="28"
                         />
                     </a>
                 </td>
+                <% end %>
             </tr>
         </mj-table>
     </mj-column>
 </mj-section>
+
+<mj-raw><% end %></mj-raw>

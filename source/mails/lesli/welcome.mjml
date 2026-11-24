@@ -32,7 +32,7 @@ Building a better future, one line of code at a time.
 <mjml>
     <mj-head>
         <mj-include path="head.mjml" />
-        <mj-preview>Welcome to Lesli. Your workspace is ready.</mj-preview>
+        <mj-preview><%= I18n.t("lesli_assets.emails.welcome_preview", app: @app[:mailer][:name]) %></mj-preview>
     </mj-head>
     <mj-body>
 
@@ -51,24 +51,24 @@ Building a better future, one line of code at a time.
                 />
 
                 <mj-text mj-class="lesli.title">
-                    <h1 style="font: inherit; margin: 0;">Welcome to Lesli</h1>
+                    <h1 style="font: inherit; margin: 0;"><%= I18n.t("lesli_assets.emails.welcome_title", app: @app[:mailer][:name]) %></h1>
                 </mj-text>
 
                 <mj-text mj-class="lesli.greeting">
                     <% name = @params.dig(:user).full_name.to_s.strip %>
-                    <%= "Hi #{name}." unless name.empty? %>
+                    <%= I18n.t("lesli_assets.emails.welcome_greeting", name: name) unless name.empty? %>
                 </mj-text>
 
                 <mj-text mj-class="lesli.text lesli.text-center">
-                    Lesli will help you work with your team on your ideas, projects, and business.
+                    <%= I18n.t("lesli_assets.emails.welcome_message", app: @app[:mailer][:name]) %>
                 </mj-text>
 
                 <mj-text mj-class="lesli.text lesli.text-center">
-                    We're excited to have you on board!
+                    <%= I18n.t("lesli_assets.emails.welcome_note") %>
                 </mj-text>
 
                 <mj-button mj-class="lesli.button-primary" href="<%= @app[:host] %>">
-                    Go to your Lesli account
+                    <%= I18n.t("lesli_assets.emails.welcome_action", app: @app[:mailer][:name]) %>
                 </mj-button>
 
             </mj-column>
