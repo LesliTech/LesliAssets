@@ -24,7 +24,7 @@ existing `config.mailer` hash:
 Lesli.configure do |config|
     config.mailer.merge!(
         name: "Hola.gt",
-        logo_url: "https://hola.gt/images/email-logo.png",
+        logo_url: "email-logo.png",
         website_url: "https://hola.gt",
         social_links: {},
         store_links: {}
@@ -38,9 +38,22 @@ by default. Merge individual settings to preserve the other defaults, including
 application has no links to show. Social keys are `facebook`, `x`, `instagram`,
 and `linkedin`; store keys are `app_store` and `google_play`.
 
-All image and destination URLs must be absolute public HTTP(S) URLs; prefer
-HTTPS and a PNG logo for email compatibility. Asset paths such as
-`/images/logo.png` cannot be resolved reliably by email clients.
+`logo_url` accepts a logical Rails image path, such as `email-logo.png` or
+`lesli_assets/brand/app-logo.png`, as well as an absolute public HTTP(S) URL.
+Place local images under `app/assets/images` in the host application. Core resolves
+the path at email generation time through Rails, preserving host asset overrides,
+the fingerprinted filename and any configured asset host. It then makes the URL
+absolute using `config.action_mailer.default_url_options`. Do not call asset
+helpers in the initializer or hardcode the generated hash.
+
+A root-relative public path, such as `/images/email-logo.png`, is also supported,
+but files under `public/` do not receive an asset fingerprint. External logo URLs
+are preserved. Prefer HTTPS and PNG for email compatibility. Website, social and
+store destination URLs must still be absolute public HTTP(S) URLs.
+
+Configure the mailer host, protocol and any development port so generated image
+URLs are reachable by email recipients. In production, precompile and publish the
+assets before sending emails; a development localhost URL is not publicly accessible.
 
 Mailers expose these settings as `@app[:mailer]`, including `:name`, `:logo_url`,
 `:website_url`, `:social_links`, and `:store_links`. This is application branding;
