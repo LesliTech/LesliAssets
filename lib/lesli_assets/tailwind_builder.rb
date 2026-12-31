@@ -142,6 +142,7 @@ module LesliAssets
             stdout, stderr, status = Open3.capture3(environment, compiler, *arguments(entry))
 
             if status.success?
+                preserve_relative_imports(entry) if @minify
                 Termline.success(
                     "Compiled #{display_path(entry)}",
                     tag: "TAILWIND:",
@@ -159,6 +160,17 @@ module LesliAssets
                 error: error.message
             )
             false
+        end
+
+        # Minifying can turn @import url("../...") into a quoted string.
+        # Propshaft fingerprints url() references, so keep that syntax for local CSS.
+        def preserve_relative_imports(entry)
+            return unless entry.source.read.include?("@import url(")
+
+            css = entry.destination.read
+            if css.gsub!(/@import\s+["'](\.\.?\/[^"']+\.css)["']/, '@import url("\1")')
+                entry.destination.write(css)
+            end
         end
 
         def report_failure(entry, status, stdout, stderr)

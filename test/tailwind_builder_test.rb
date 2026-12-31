@@ -94,6 +94,14 @@ class TailwindBuilderTest < Minitest::Test
         assert_includes(output, "size=")
     end
 
+    def test_minified_relative_imports_can_still_be_fingerprinted_by_propshaft
+        write("source/tailwind/view.css", '@import url("../editor.css") layer(components);')
+        capture_termline { assert builder(minify: true).build }
+
+        css = @root.join("app/assets/stylesheets/view.css").read
+        assert_includes css, '@import url("../editor.css") layer(components)'
+    end
+
     def test_build_stops_after_first_compiler_failure_and_reports_diagnostics
         write("source/tailwind/first.css")
         write("source/tailwind/second.css")
