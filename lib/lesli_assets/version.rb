@@ -1,4 +1,4 @@
 module LesliAssets
-    VERSION = "1.1.10"
-    BUILD = "1796008252"
+    VERSION = "1.1.11"
+    BUILD = "1798686179"
 end

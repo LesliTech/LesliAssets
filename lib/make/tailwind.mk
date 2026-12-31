@@ -36,6 +36,10 @@ TAILWIND_RUNNER ?= bundle exec ruby bin/tailwind
 
 .PHONY: build.tailwind prod.tailwind watch.tailwind
 
+# Match the host's Tailwind version unless the caller already selected a bundle.
+ifneq ($(wildcard $(ROOT)/Gemfile),)
+build.tailwind prod.tailwind watch.tailwind: export BUNDLE_GEMFILE ?= $(abspath $(ROOT)/Gemfile)
+endif
 
 build.tailwind:
 	@$(TAILWIND_RUNNER) --root "$(ROOT)"
